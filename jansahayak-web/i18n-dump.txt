@@ -1,0 +1,209 @@
+﻿import i18n from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import { en } from './en'
+import { kn } from './kn'
+import { hi } from './hi'
+
+export const LANGUAGES = [
+  { code: 'en', native: 'English', ready: true },
+  { code: 'kn', native: 'ಕನ್ನಡ', ready: true },
+  { code: 'hi', native: 'हिन्दी', ready: true },
+  { code: 'ta', native: 'தமிழ்', ready: false },
+  { code: 'te', native: 'తెలుగు', ready: false },
+  { code: 'ml', native: 'മലയാളം', ready: false },
+]
+
+const STORAGE_KEY = 'jansahayak_lang'
+const READY = LANGUAGES.filter((l) => l.ready).map((l) => l.code)
+
+export function getSavedLanguage(): string | null {
+  try {
+    const v = localStorage.getItem(STORAGE_KEY)
+    return v && READY.includes(v) ? v : null
+  } catch {
+    return null
+  }
+}
+
+export function setLanguage(code: string) {
+  if (!READY.includes(code)) return
+  void i18n.changeLanguage(code)
+  document.documentElement.lang = code
+  try {
+    localStorage.setItem(STORAGE_KEY, code)
+  } catch {
+    // storage unavailable: the choice just won't be remembered
+  }
+}
+
+const initial = getSavedLanguage() ?? 'en'
+document.documentElement.lang = initial
+
+void i18n.use(initReactI18next).init({
+  resources: {
+    en: { translation: en },
+    kn: { translation: kn },
+    hi: { translation: hi },
+  },
+  lng: initial,
+  fallbackLng: 'en',
+  interpolation: { escapeValue: false },
+})
+
+export default i18n
+export const en = {
+  nav: {
+    home: 'Home',
+    schemes: 'Government Schemes',
+    how: 'How It Works',
+    about: 'About Us',
+    contact: 'Contact',
+    login: 'Login',
+    register: 'Register',
+    language: 'Language',
+    menu: 'Menu',
+  },
+  hero: {
+    title: 'Government Assistance Made Simple for Everyone.',
+    text: 'Discover government schemes, understand your benefits and find solutions to your problems with personalized AI assistance.',
+    getStarted: 'Get Started',
+    explore: 'Explore Schemes',
+    askAi: 'Ask AI',
+  },
+  who: {
+    title: 'Who can use JanSahayak AI?',
+    farmers: { title: 'Farmers', desc: 'Find farm support, crop insurance and loan guidance.' },
+    students: { title: 'College Students', desc: 'Discover scholarships and fee support.' },
+    pg: { title: 'Postgraduate Students', desc: 'Explore fellowships and education support.' },
+    private: { title: 'Private Employees', desc: 'Understand PF, ESIC and welfare benefits.' },
+    govt: { title: 'Government Employees', desc: 'Get guidance on pension and welfare benefits.' },
+    grads: { title: 'Unemployed Graduates', desc: 'Find skill, job and self-employment support.' },
+  },
+  how: {
+    title: 'How JanSahayak AI works',
+    s1: 'Choose your language',
+    s2: 'Create your profile',
+    s3: 'See schemes that may fit you',
+    s4: 'Ask the AI and follow the steps',
+  },
+  notice:
+    'JanSahayak AI is not an official government website. Information is guidance only. Always confirm on the official portal.',
+  lang: {
+    title: 'Choose your language',
+    subtitle: 'You can change this later.',
+  },
+  common: {
+    comingSoon: 'Coming soon',
+    placeholder: 'This page is being built.',
+  },
+  footer: {
+    privacy: 'Privacy Policy',
+    terms: 'Terms & Conditions',
+  },
+}
+
+export type Translation = typeof en
+import type { Translation } from './en'
+
+export const kn: Translation = {
+  nav: {
+    home: 'ಮುಖಪುಟ',
+    schemes: 'ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು',
+    how: 'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ',
+    about: 'ನಮ್ಮ ಬಗ್ಗೆ',
+    contact: 'ಸಂಪರ್ಕಿಸಿ',
+    login: 'ಲಾಗಿನ್',
+    register: 'ನೋಂದಣಿ',
+    language: 'ಭಾಷೆ',
+    menu: 'ಮೆನು',
+  },
+  hero: {
+    title: 'ಎಲ್ಲರಿಗೂ ಸರಳವಾದ ಸರ್ಕಾರಿ ನೆರವು.',
+    text: 'ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ಕಂಡುಕೊಳ್ಳಿ, ನಿಮ್ಮ ಸೌಲಭ್ಯಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ ಮತ್ತು ವೈಯಕ್ತಿಕ AI ಸಹಾಯದಿಂದ ನಿಮ್ಮ ಸಮಸ್ಯೆಗಳಿಗೆ ಪರಿಹಾರ ಪಡೆಯಿರಿ.',
+    getStarted: 'ಪ್ರಾರಂಭಿಸಿ',
+    explore: 'ಯೋಜನೆಗಳನ್ನು ನೋಡಿ',
+    askAi: 'AI ಕೇಳಿ',
+  },
+  who: {
+    title: 'JanSahayak AI ಅನ್ನು ಯಾರು ಬಳಸಬಹುದು?',
+    farmers: { title: 'ರೈತರು', desc: 'ಕೃಷಿ ನೆರವು, ಬೆಳೆ ವಿಮೆ ಮತ್ತು ಸಾಲದ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯಿರಿ.' },
+    students: { title: 'ಕಾಲೇಜು ವಿದ್ಯಾರ್ಥಿಗಳು', desc: 'ವಿದ್ಯಾರ್ಥಿವೇತನ ಮತ್ತು ಶುಲ್ಕ ನೆರವನ್ನು ಕಂಡುಕೊಳ್ಳಿ.' },
+    pg: { title: 'ಸ್ನಾತಕೋತ್ತರ ವಿದ್ಯಾರ್ಥಿಗಳು', desc: 'ಫೆಲೋಶಿಪ್ ಮತ್ತು ಶಿಕ್ಷಣ ನೆರವನ್ನು ಅನ್ವೇಷಿಸಿ.' },
+    private: { title: 'ಖಾಸಗಿ ಉದ್ಯೋಗಿಗಳು', desc: 'PF, ESIC ಮತ್ತು ಕಲ್ಯಾಣ ಸೌಲಭ್ಯಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ.' },
+    govt: { title: 'ಸರ್ಕಾರಿ ನೌಕರರು', desc: 'ಪಿಂಚಣಿ ಮತ್ತು ಕಲ್ಯಾಣ ಸೌಲಭ್ಯಗಳ ಬಗ್ಗೆ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯಿರಿ.' },
+    grads: { title: 'ನಿರುದ್ಯೋಗಿ ಪದವೀಧರರು', desc: 'ಕೌಶಲ್ಯ, ಉದ್ಯೋಗ ಮತ್ತು ಸ್ವಯಂ ಉದ್ಯೋಗ ನೆರವನ್ನು ಹುಡುಕಿ.' },
+  },
+  how: {
+    title: 'JanSahayak AI ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ',
+    s1: 'ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆರಿಸಿ',
+    s2: 'ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ರಚಿಸಿ',
+    s3: 'ನಿಮಗೆ ಹೊಂದಬಹುದಾದ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ',
+    s4: 'AI ಅನ್ನು ಕೇಳಿ ಮತ್ತು ಹಂತಗಳನ್ನು ಅನುಸರಿಸಿ',
+  },
+  notice:
+    'JanSahayak AI ಅಧಿಕೃತ ಸರ್ಕಾರಿ ವೆಬ್‌ಸೈಟ್ ಅಲ್ಲ. ಇಲ್ಲಿರುವ ಮಾಹಿತಿ ಕೇವಲ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ. ಯಾವಾಗಲೂ ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ದೃಢೀಕರಿಸಿಕೊಳ್ಳಿ.',
+  lang: {
+    title: 'ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆರಿಸಿ',
+    subtitle: 'ನೀವು ಇದನ್ನು ನಂತರ ಬದಲಾಯಿಸಬಹುದು.',
+  },
+  common: {
+    comingSoon: 'ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ',
+    placeholder: 'ಈ ಪುಟವನ್ನು ನಿರ್ಮಿಸಲಾಗುತ್ತಿದೆ.',
+  },
+  footer: {
+    privacy: 'ಗೌಪ್ಯತಾ ನೀತಿ',
+    terms: 'ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು',
+  },
+}
+import type { Translation } from './en'
+
+export const hi: Translation = {
+  nav: {
+    home: 'होम',
+    schemes: 'सरकारी योजनाएँ',
+    how: 'यह कैसे काम करता है',
+    about: 'हमारे बारे में',
+    contact: 'संपर्क करें',
+    login: 'लॉगिन',
+    register: 'रजिस्टर करें',
+    language: 'भाषा',
+    menu: 'मेन्यू',
+  },
+  hero: {
+    title: 'सबके लिए सरल सरकारी सहायता।',
+    text: 'सरकारी योजनाएँ खोजें, अपने लाभ समझें और व्यक्तिगत AI सहायता से अपनी समस्याओं का समाधान पाएँ।',
+    getStarted: 'शुरू करें',
+    explore: 'योजनाएँ देखें',
+    askAi: 'AI से पूछें',
+  },
+  who: {
+    title: 'JanSahayak AI का उपयोग कौन कर सकता है?',
+    farmers: { title: 'किसान', desc: 'कृषि सहायता, फसल बीमा और ऋण मार्गदर्शन पाएँ।' },
+    students: { title: 'कॉलेज के छात्र', desc: 'छात्रवृत्ति और फीस सहायता खोजें।' },
+    pg: { title: 'स्नातकोत्तर छात्र', desc: 'फेलोशिप और शिक्षा सहायता देखें।' },
+    private: { title: 'निजी क्षेत्र के कर्मचारी', desc: 'PF, ESIC और कल्याण लाभ समझें।' },
+    govt: { title: 'सरकारी कर्मचारी', desc: 'पेंशन और कल्याण लाभों पर मार्गदर्शन पाएँ।' },
+    grads: { title: 'बेरोज़गार स्नातक', desc: 'कौशल, रोज़गार और स्वरोज़गार सहायता खोजें।' },
+  },
+  how: {
+    title: 'JanSahayak AI कैसे काम करता है',
+    s1: 'अपनी भाषा चुनें',
+    s2: 'अपनी प्रोफ़ाइल बनाएँ',
+    s3: 'आपके लिए उपयुक्त योजनाएँ देखें',
+    s4: 'AI से पूछें और चरणों का पालन करें',
+  },
+  notice:
+    'JanSahayak AI कोई आधिकारिक सरकारी वेबसाइट नहीं है। यहाँ दी गई जानकारी केवल मार्गदर्शन के लिए है। हमेशा आधिकारिक पोर्टल पर पुष्टि करें।',
+  lang: {
+    title: 'अपनी भाषा चुनें',
+    subtitle: 'आप इसे बाद में बदल सकते हैं।',
+  },
+  common: {
+    comingSoon: 'जल्द आ रहा है',
+    placeholder: 'यह पृष्ठ बनाया जा रहा है।',
+  },
+  footer: {
+    privacy: 'गोपनीयता नीति',
+    terms: 'नियम और शर्तें',
+  },
+}
