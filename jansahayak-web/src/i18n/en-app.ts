@@ -1,0 +1,78 @@
+export const enApp = {
+  ui: {
+    loading: 'Loading...',
+  },
+  auth: {
+    email: 'Email',
+    password: 'Password',
+    confirmPw: 'Confirm password',
+    consent:
+      'I agree to JanSahayak AI using the details I enter to suggest schemes and answer my questions. I understand this is guidance, not an official decision. I will not enter my Aadhaar number.',
+    needConsent: 'Please accept the consent to continue.',
+    badEmail: 'Please enter a valid email address.',
+    shortPw: 'Password must be at least 8 characters.',
+    pwMismatch: 'The two passwords do not match.',
+    exists: 'This email is already registered. Please log in.',
+    checkEmail: 'Account created. Please check your email and confirm it, then log in.',
+    haveAccount: 'Already have an account?',
+  },
+  schemes: {
+    title: 'Government Schemes',
+    subtitle: 'Details may change. Always confirm on the official website before applying.',
+    tabAll: 'All schemes',
+    tabMe: 'Schemes for me',
+    searchPlaceholder: 'Search schemes',
+    searchBtn: 'Search',
+    allCategories: 'All categories',
+    levelAll: 'Central and state',
+    central: 'Central',
+    state: 'State',
+    loadError: 'Could not load schemes:',
+    empty: 'No schemes match your search.',
+    prev: 'Previous',
+    next: 'Next',
+    pageOf: 'Page {{page}} of {{pages}}',
+    loginPrompt: 'To see schemes that may fit you, log in and complete your profile.',
+    checking: 'Checking schemes against your profile...',
+    openProfile: 'Open my profile',
+    noneYet: 'No schemes to show yet.',
+    meNote:
+      'These results use the rules stored for each scheme and your profile. They are not an official decision.',
+    eligLink: 'See eligibility details and next steps',
+  },
+  card: {
+    more: 'More details',
+    official: 'Official website',
+    benefits: 'Benefits:',
+    central: 'Central',
+    state: 'State',
+    verified: 'Verified',
+    unverified: 'Not yet verified',
+  },
+  elig: {
+    verdict: {
+      potentially_eligible: 'Potentially eligible',
+      additional_info_required: 'More information needed',
+      needs_official_confirmation: 'Confirm with the official source',
+      not_eligible_known_criteria: 'Not eligible based on known criteria',
+    },
+  },
+  opt: {
+    category: {
+      agriculture: 'Agriculture',
+      education: 'Education',
+      employment: 'Employment',
+      financial_assistance: 'Financial assistance',
+      healthcare: 'Healthcare',
+      housing: 'Housing',
+      insurance: 'Insurance',
+      pension: 'Pension',
+      women_child_welfare: 'Women and child welfare',
+      social_welfare: 'Social welfare',
+      entrepreneurship: 'Entrepreneurship',
+      skill_development: 'Skill development',
+    },
+  },
+}
+
+export type AppTexts = typeof enApp

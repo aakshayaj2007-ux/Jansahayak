@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { callFunction, FN } from '../lib/functions'
@@ -15,6 +16,7 @@ const COLS =
 const selectCls = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm'
 
 export default function Schemes() {
+  const { t } = useTranslation()
   const { session } = useAuth()
   const [tab, setTab] = useState<'all' | 'me'>('all')
 
@@ -89,10 +91,8 @@ export default function Schemes() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">Government Schemes</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Details may change. Always confirm on the official website before applying.
-      </p>
+      <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">{t('schemes.title')}</h1>
+      <p className="mt-1 text-sm text-slate-600">{t('schemes.subtitle')}</p>
 
       <div className="mt-5 inline-flex rounded-xl border border-slate-300 bg-white p-1 text-sm">
         <button
@@ -100,14 +100,14 @@ export default function Schemes() {
           onClick={() => setTab('all')}
           className={`rounded-lg px-4 py-2 font-medium ${tab === 'all' ? 'bg-brand-700 text-white' : 'text-slate-700'}`}
         >
-          All schemes
+          {t('schemes.tabAll')}
         </button>
         <button
           type="button"
           onClick={() => setTab('me')}
           className={`rounded-lg px-4 py-2 font-medium ${tab === 'me' ? 'bg-brand-700 text-white' : 'text-slate-700'}`}
         >
-          Schemes for me
+          {t('schemes.tabMe')}
         </button>
       </div>
 
@@ -119,13 +119,13 @@ export default function Schemes() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search schemes"
-                aria-label="Search schemes"
+                placeholder={t('schemes.searchPlaceholder')}
+                aria-label={t('schemes.searchPlaceholder')}
                 className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm"
               />
             </div>
             <select
-              aria-label="Category"
+              aria-label={t('schemes.allCategories')}
               value={category}
               onChange={(e) => {
                 setCategory(e.target.value)
@@ -133,15 +133,15 @@ export default function Schemes() {
               }}
               className={selectCls}
             >
-              <option value="">All categories</option>
+              <option value="">{t('schemes.allCategories')}</option>
               {CATEGORIES.map(([v, l]) => (
                 <option key={v} value={v}>
-                  {l}
+                  {t(`opt.category.${v}`, l)}
                 </option>
               ))}
             </select>
             <select
-              aria-label="Central or state"
+              aria-label={t('schemes.levelAll')}
               value={level}
               onChange={(e) => {
                 setLevel(e.target.value)
@@ -149,26 +149,26 @@ export default function Schemes() {
               }}
               className={selectCls}
             >
-              <option value="">Central and state</option>
-              <option value="central">Central</option>
-              <option value="state">State</option>
+              <option value="">{t('schemes.levelAll')}</option>
+              <option value="central">{t('schemes.central')}</option>
+              <option value="state">{t('schemes.state')}</option>
             </select>
             <button
               type="submit"
               className="rounded-xl bg-navy-700 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-900"
             >
-              Search
+              {t('schemes.searchBtn')}
             </button>
           </form>
 
-          {loading && <p className="mt-8 text-slate-600">Loading…</p>}
+          {loading && <p className="mt-8 text-slate-600">{t('ui.loading')}</p>}
           {error && (
             <p role="alert" className="mt-8 text-red-700">
-              Could not load schemes: {error}
+              {t('schemes.loadError')} {error}
             </p>
           )}
           {!loading && !error && rows.length === 0 && (
-            <p className="mt-8 text-slate-600">No schemes match your search.</p>
+            <p className="mt-8 text-slate-600">{t('schemes.empty')}</p>
           )}
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -185,18 +185,16 @@ export default function Schemes() {
                 onClick={() => setPage((p) => p - 1)}
                 className="rounded-lg border border-slate-300 bg-white px-4 py-2 disabled:opacity-50"
               >
-                Previous
+                {t('schemes.prev')}
               </button>
-              <span>
-                Page {page + 1} of {pages}
-              </span>
+              <span>{t('schemes.pageOf', { page: page + 1, pages })}</span>
               <button
                 type="button"
                 disabled={page + 1 >= pages}
                 onClick={() => setPage((p) => p + 1)}
                 className="rounded-lg border border-slate-300 bg-white px-4 py-2 disabled:opacity-50"
               >
-                Next
+                {t('schemes.next')}
               </button>
             </div>
           )}
@@ -207,30 +205,27 @@ export default function Schemes() {
         <div className="mt-6">
           {!session && (
             <p className="text-slate-700">
-              Please{' '}
+              {t('schemes.loginPrompt')}{' '}
               <Link to="/login" state={{ from: '/schemes' }} className="font-medium text-navy-700 underline">
-                log in
-              </Link>{' '}
-              and complete your profile to see schemes that may fit you.
+                {t('nav.login')}
+              </Link>
             </p>
           )}
-          {session && mineLoading && <p className="text-slate-600">Checking schemes against your profile…</p>}
+          {session && mineLoading && <p className="text-slate-600">{t('schemes.checking')}</p>}
           {session && mineError && (
             <p role="alert" className="text-red-700">
               {mineError}{' '}
               <Link to="/profile" className="font-medium underline">
-                Open my profile
+                {t('schemes.openProfile')}
               </Link>
             </p>
           )}
           {session && !mineLoading && !mineError && mine.length === 0 && (
-            <p className="text-slate-600">No schemes to show yet.</p>
+            <p className="text-slate-600">{t('schemes.noneYet')}</p>
           )}
-          <p className="mb-4 text-sm text-slate-600">
-            These results use the rules stored for each scheme and your profile. They are not an official decision.
-          </p>
+          <p className="mb-4 text-sm text-slate-600">{t('schemes.meNote')}</p>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {mine.map((m) => (
+            {mine.map((m) => (
               <div key={m.scheme.id} className="flex flex-col gap-2">
                 <SchemeCard
                   eligibility={m.category}
@@ -252,7 +247,7 @@ export default function Schemes() {
                   to={`/schemes/${m.scheme.slug}/eligibility`}
                   className="text-sm font-medium text-navy-700 underline"
                 >
-                  See eligibility details and next steps
+                  {t('schemes.eligLink')}
                 </Link>
               </div>
             ))}
