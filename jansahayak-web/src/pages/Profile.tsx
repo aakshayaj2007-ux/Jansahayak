@@ -3,77 +3,23 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthContext'
-import { setLanguage } from '../i18n'
+import { LANGUAGES, setLanguage } from '../i18n'
 import { KARNATAKA_DISTRICTS, TALUK_SUGGESTIONS } from '../lib/karnataka'
 
 type Form = Record<string, string>
 type Opt = [string, string]
 
-const OCCUPATIONS: Opt[] = [
-  ['farmer', 'Farmer'],
-  ['student', 'College student'],
-  ['postgraduate_student', 'Postgraduate student'],
-  ['private_employee', 'Private employee'],
-  ['government_employee', 'Government employee'],
-  ['unemployed_graduate', 'Unemployed graduate'],
-]
-const EDUCATION: Opt[] = [
-  ['10th', '10th'],
-  ['12th', '12th'],
-  ['diploma', 'Diploma'],
-  ['undergraduate', 'Undergraduate'],
-  ['postgraduate', 'Postgraduate'],
-  ['other', 'Other'],
-]
-const GENDERS: Opt[] = [
-  ['female', 'Female'],
-  ['male', 'Male'],
-  ['other', 'Other'],
-]
-const CATEGORIES: Opt[] = [
-  ['general', 'General'],
-  ['obc', 'OBC'],
-  ['sc', 'SC'],
-  ['st', 'ST'],
-  ['ews', 'EWS (Economically Weaker Section)'],
-]
-// Kannada and Hindi names are written as Unicode escapes on purpose.
-const LANGS: Opt[] = [
-  ['en', 'English'],
-  ['kn', '\u0C95\u0CA8\u0CCD\u0CA8\u0CA1'],
-  ['hi', '\u0939\u093F\u0928\u094D\u0926\u0940'],
-]
-const AREAS: Opt[] = [
-  ['rural', 'Rural (village)'],
-  ['urban', 'Urban (town or city)'],
-]
-const LAND: Opt[] = [
-  ['marginal', 'Marginal (below 1 hectare)'],
-  ['small', 'Small (1 to 2 hectares)'],
-  ['semi_medium', 'Semi-medium (2 to 4 hectares)'],
-  ['medium', 'Medium (4 to 10 hectares)'],
-  ['large', 'Large (above 10 hectares)'],
-  ['landless_tenant', 'No own land (tenant or sharecropper)'],
-]
-const IRRIGATION: Opt[] = [
-  ['rainfed', 'Rainfed'],
-  ['borewell', 'Borewell'],
-  ['canal', 'Canal'],
-  ['tank_or_well', 'Tank or open well'],
-  ['mixed', 'More than one source'],
-]
-const INSTITUTIONS: Opt[] = [
-  ['government', 'Government'],
-  ['aided', 'Government aided'],
-  ['private', 'Private'],
-]
-const YEARS: Opt[] = [
-  ['1', '1st year'],
-  ['2', '2nd year'],
-  ['3', '3rd year'],
-  ['4', '4th year'],
-  ['5', '5th year or above'],
-]
+const OCC = ['farmer', 'student', 'postgraduate_student', 'private_employee', 'government_employee', 'unemployed_graduate']
+const EDU = ['10th', '12th', 'diploma', 'undergraduate', 'postgraduate', 'other']
+const GEN = ['female', 'male', 'other']
+const CAT = ['general', 'obc', 'sc', 'st', 'ews']
+const AREA = ['rural', 'urban']
+const LAND = ['marginal', 'small', 'semi_medium', 'medium', 'large', 'landless_tenant']
+const IRR = ['rainfed', 'borewell', 'canal', 'tank_or_well', 'mixed']
+const INST = ['government', 'aided', 'private']
+const YRS = ['1', '2', '3', '4', '5']
+
+const LANG_OPTS: Opt[] = LANGUAGES.filter((l) => l.ready).map((l) => [l.code, l.native])
 const DISTRICT_OPTS: Opt[] = KARNATAKA_DISTRICTS.map((d) => [d, d])
 
 const EXTRA_KEYS: Record<string, string[]> = {
@@ -84,21 +30,8 @@ const EXTRA_KEYS: Record<string, string[]> = {
   government_employee: ['employment_sector'],
   unemployed_graduate: ['degree', 'graduation_year'],
 }
-const EXTRA_LABELS: Record<string, string> = {
-  land_category: 'Landholding category',
-  crops: 'Crops grown',
-  irrigation: 'Irrigation type',
-  course: 'Course',
-  institution_type: 'Institution type',
-  study_year: 'Year of study',
-  employment_sector: 'Employment sector (for example IT, factory, shop)',
-  degree: 'Degree',
-  graduation_year: 'Graduation year',
-}
 
-const STEP_TITLES = ['About you', 'Location and income', 'Occupation and consent']
-const LAST = STEP_TITLES.length - 1
-
+const LAST = 2
 const todayISO = new Date().toISOString().slice(0, 10)
 const minDobISO = `${new Date().getFullYear() - 110}-01-01`
 
@@ -131,15 +64,17 @@ function Sel({
   value,
   onChange,
   options,
+  placeholder,
 }: {
   value: string
   onChange: (e: ChangeEvent<HTMLSelectElement>) => void
   options: Opt[]
+  placeholder: string
 }) {
   const known = options.some(([v]) => v === value)
   return (
     <select className={inputCls} value={value} onChange={onChange}>
-      <option value="">-- Select --</option>
+      <option value="">{placeholder}</option>
       {value && !known && <option value={value}>{value}</option>}
       {options.map(([v, l]) => (
         <option key={v} value={v}>
@@ -190,6 +125,10 @@ export default function Profile() {
       })
   }, [userId])
 
+  const mk = (group: string, values: string[]): Opt[] =>
+    values.map((v) => [v, t(`profile.opt.${group}.${v}`)])
+  const sel = t('profile.select')
+
   const set = (k: string) => (e: { target: { value: string } }) =>
     setF((p) => ({ ...p, [k]: e.target.value }))
   const setX = (k: string) => (e: { target: { value: string } }) =>
@@ -205,34 +144,32 @@ export default function Profile() {
 
   function validateStep(n: number): string {
     if (n === 0) {
-      if (!f.full_name?.trim()) return t('profile.needName', 'Please enter your full name.')
+      if (!f.full_name?.trim()) return t('profile.err.name')
       const a = ageFrom(f.date_of_birth ?? '')
-      if (a === null || a < 5 || a > 110) return t('profile.badDob', 'Please enter a valid date of birth.')
-      if (f.mobile && !/^[6-9]\d{9}$/.test(f.mobile)) {
-        return t('profile.badMobile', 'Mobile number must be 10 digits.')
-      }
+      if (a === null || a < 5 || a > 110) return t('profile.err.dob')
+      if (f.mobile && !/^[6-9]\d{9}$/.test(f.mobile)) return t('profile.err.mobile')
     }
     if (n === 1) {
-      if (!f.state?.trim()) return 'Please enter your state.'
-      if (!f.district?.trim()) return 'Please choose your district.'
-      if (!f.location_type) return 'Please choose rural or urban.'
+      if (!f.state?.trim()) return t('profile.err.state')
+      if (!f.district?.trim()) return t('profile.err.district')
+      if (!f.location_type) return t('profile.err.area')
       if (f.annual_family_income === undefined || f.annual_family_income === '') {
-        return 'Please enter your annual family income. Enter 0 if there is none.'
+        return t('profile.err.incomeEmpty')
       }
       const inc = Number(f.annual_family_income)
-      if (isNaN(inc) || inc < 0) return t('profile.badIncome', 'Income must be a number, 0 or more.')
+      if (isNaN(inc) || inc < 0) return t('profile.err.incomeBad')
     }
     if (n === 2) {
-      if (!f.occupation) return 'Please choose your occupation.'
-      if (!f.education_level) return 'Please choose your education level.'
+      if (!f.occupation) return t('profile.err.occupation')
+      if (!f.education_level) return t('profile.err.education')
       const gy = extra.graduation_year?.trim()
       if (f.occupation === 'unemployed_graduate' && gy) {
         const y = Number(gy)
         if (!/^\d{4}$/.test(gy) || y < 1980 || y > new Date().getFullYear() + 1) {
-          return 'Please enter a valid 4-digit graduation year.'
+          return t('profile.err.gradYear')
         }
       }
-      if (!alreadyConsented && !consent) return t('auth.needConsent', 'Please accept the consent to continue.')
+      if (!alreadyConsented && !consent) return t('auth.needConsent')
     }
     return ''
   }
@@ -319,54 +256,53 @@ export default function Profile() {
 
   function renderExtra(k: string) {
     const v = extra[k] ?? ''
-    if (k === 'land_category') return <Sel value={v} onChange={setX(k)} options={LAND} />
-    if (k === 'irrigation') return <Sel value={v} onChange={setX(k)} options={IRRIGATION} />
-    if (k === 'institution_type') return <Sel value={v} onChange={setX(k)} options={INSTITUTIONS} />
-    if (k === 'study_year') return <Sel value={v} onChange={setX(k)} options={YEARS} />
+    if (k === 'land_category') return <Sel value={v} onChange={setX(k)} options={mk('land', LAND)} placeholder={sel} />
+    if (k === 'irrigation') return <Sel value={v} onChange={setX(k)} options={mk('irrigation', IRR)} placeholder={sel} />
+    if (k === 'institution_type') return <Sel value={v} onChange={setX(k)} options={mk('institution', INST)} placeholder={sel} />
+    if (k === 'study_year') return <Sel value={v} onChange={setX(k)} options={mk('year', YRS)} placeholder={sel} />
     if (k === 'graduation_year') {
       return <input inputMode="numeric" maxLength={4} className={inputCls} value={v} onChange={setX(k)} />
     }
     return <input className={inputCls} value={v} onChange={setX(k)} />
   }
 
-  if (loading) return <p className="px-4 py-20 text-center text-slate-600">Loading...</p>
+  if (loading) return <p className="px-4 py-20 text-center text-slate-600">{t('ui.loading')}</p>
 
   const extraKeys = EXTRA_KEYS[f.occupation] ?? []
-  const occLabel = OCCUPATIONS.find(([v]) => v === f.occupation)?.[1] ?? '-'
+  const occLabel = f.occupation ? t(`profile.opt.occupation.${f.occupation}`) : '-'
+  const totalSteps = LAST + 1
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-bold text-navy-900">{t('profile.title', 'My Profile')}</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        {t('profile.help', 'This helps us suggest schemes that may fit you. Do not enter your Aadhaar number.')}
-      </p>
+      <h1 className="text-2xl font-bold text-navy-900">{t('profile.title')}</h1>
+      <p className="mt-1 text-sm text-slate-600">{t('profile.help')}</p>
 
       <div className="mt-5">
         <p className="text-sm font-medium text-slate-700">
-          Step {step + 1} of {STEP_TITLES.length}: {STEP_TITLES[step]}
+          {t('profile.step', { n: step + 1, total: totalSteps, name: t(`profile.steps.s${step + 1}`) })}
         </p>
         <div
           className="mt-2 h-2 w-full rounded-full bg-slate-200"
           role="progressbar"
           aria-valuemin={1}
-          aria-valuemax={STEP_TITLES.length}
+          aria-valuemax={totalSteps}
           aria-valuenow={step + 1}
         >
           <div
             className="h-2 rounded-full bg-brand-700 transition-all"
-            style={{ width: `${((step + 1) / STEP_TITLES.length) * 100}%` }}
+            style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
           />
         </div>
       </div>
 
       {saved && (
         <div className="mt-5 rounded-xl border border-green-300 bg-green-50 p-4 text-sm text-green-900">
-          <p className="font-semibold">{t('profile.saved', 'Profile saved.')}</p>
+          <p className="font-semibold">{t('profile.saved')}</p>
           <p className="mt-1">
             <Link to="/schemes" className="font-medium underline">
-              Open Schemes and choose "Schemes for me"
+              {t('profile.savedLink')}
             </Link>{' '}
-            to see what may fit you.
+            {t('profile.savedAfter')}
           </p>
         </div>
       )}
@@ -374,12 +310,12 @@ export default function Profile() {
       <form onSubmit={onSubmit} className="mt-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         {step === 0 && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('profile.fullName', 'Full name')}>
+            <Field label={t('profile.f.fullName')}>
               <input className={inputCls} value={f.full_name ?? ''} onChange={set('full_name')} maxLength={100} />
             </Field>
             <Field
-              label={t('profile.dob', 'Date of birth')}
-              hint={age !== null && age >= 0 ? `Your age: ${age} years` : 'Used to check age limits of schemes.'}
+              label={t('profile.f.dob')}
+              hint={age !== null && age >= 0 ? t('profile.h.age', { age }) : t('profile.h.dob')}
             >
               <input
                 type="date"
@@ -390,16 +326,13 @@ export default function Profile() {
                 onChange={set('date_of_birth')}
               />
             </Field>
-            <Field label={t('profile.gender', 'Gender')} hint="Why we ask: some schemes are only for women.">
-              <Sel value={f.gender ?? ''} onChange={set('gender')} options={GENDERS} />
+            <Field label={t('profile.f.gender')} hint={t('profile.h.gender')}>
+              <Sel value={f.gender ?? ''} onChange={set('gender')} options={mk('gender', GEN)} placeholder={sel} />
             </Field>
-            <Field
-              label={t('profile.category', 'Social category')}
-              hint="Why we ask: some scholarships and subsidies depend on category. Optional."
-            >
-              <Sel value={f.social_category ?? ''} onChange={set('social_category')} options={CATEGORIES} />
+            <Field label={t('profile.f.category')} hint={t('profile.h.category')}>
+              <Sel value={f.social_category ?? ''} onChange={set('social_category')} options={mk('category', CAT)} placeholder={sel} />
             </Field>
-            <Field label={t('profile.mobile', 'Mobile number (optional)')} hint="10 digits. We do not send OTPs yet.">
+            <Field label={t('profile.f.mobile')} hint={t('profile.h.mobile')}>
               <input
                 inputMode="numeric"
                 maxLength={10}
@@ -408,28 +341,25 @@ export default function Profile() {
                 onChange={setDigits('mobile', 10)}
               />
             </Field>
-            <Field label={t('profile.language', 'Preferred language')}>
-              <Sel value={f.preferred_language ?? 'en'} onChange={set('preferred_language')} options={LANGS} />
+            <Field label={t('profile.f.language')}>
+              <Sel value={f.preferred_language ?? 'en'} onChange={set('preferred_language')} options={LANG_OPTS} placeholder={sel} />
             </Field>
           </div>
         )}
 
         {step === 1 && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label={t('profile.state', 'State')}
-              hint="Karnataka schemes are supported first. Other states can be typed."
-            >
+            <Field label={t('profile.f.state')} hint={t('profile.h.state')}>
               <input className={inputCls} value={f.state ?? ''} onChange={set('state')} />
             </Field>
-            <Field label={t('profile.district', 'District')}>
+            <Field label={t('profile.f.district')}>
               {isKA ? (
-                <Sel value={f.district ?? ''} onChange={onDistrict} options={DISTRICT_OPTS} />
+                <Sel value={f.district ?? ''} onChange={onDistrict} options={DISTRICT_OPTS} placeholder={sel} />
               ) : (
                 <input className={inputCls} value={f.district ?? ''} onChange={set('district')} />
               )}
             </Field>
-            <Field label={t('profile.taluk', 'Taluk')} hint="Optional. Start typing to see suggestions.">
+            <Field label={t('profile.f.taluk')} hint={t('profile.h.taluk')}>
               <input className={inputCls} list="taluk-options" value={f.taluk ?? ''} onChange={set('taluk')} />
               <datalist id="taluk-options">
                 {taluks.map((x) => (
@@ -437,18 +367,15 @@ export default function Profile() {
                 ))}
               </datalist>
             </Field>
-            <Field label={t('profile.village', 'Village or city')}>
+            <Field label={t('profile.f.village')}>
               <input className={inputCls} value={f.village_or_city ?? ''} onChange={set('village_or_city')} />
             </Field>
-            <Field label={t('profile.area', 'Area type')}>
-              <Sel value={f.location_type ?? ''} onChange={set('location_type')} options={AREAS} />
+            <Field label={t('profile.f.area')}>
+              <Sel value={f.location_type ?? ''} onChange={set('location_type')} options={mk('area', AREA)} placeholder={sel} />
             </Field>
-            <Field
-              label={t('profile.income', 'Annual family income (Rs)')}
-              hint="Total yearly income of all family members together. Why we ask: many schemes have income limits."
-            >
+            <Field label={t('profile.f.income')} hint={t('profile.h.income')}>
               <div className="flex items-center gap-2">
-                <span className="text-slate-600">Rs</span>
+                <span className="text-slate-600">{t('profile.rs')}</span>
                 <input
                   inputMode="numeric"
                   className={inputCls}
@@ -463,20 +390,20 @@ export default function Profile() {
         {step === 2 && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t('profile.occupation', 'Occupation')}>
-                <Sel value={f.occupation ?? ''} onChange={set('occupation')} options={OCCUPATIONS} />
+              <Field label={t('profile.review.occupation')}>
+                <Sel value={f.occupation ?? ''} onChange={set('occupation')} options={mk('occupation', OCC)} placeholder={sel} />
               </Field>
-              <Field label={t('profile.education', 'Education')}>
-                <Sel value={f.education_level ?? ''} onChange={set('education_level')} options={EDUCATION} />
+              <Field label={t('profile.f.education')}>
+                <Sel value={f.education_level ?? ''} onChange={set('education_level')} options={mk('education', EDU)} placeholder={sel} />
               </Field>
             </div>
 
             {extraKeys.length > 0 && (
               <div className="rounded-xl border border-brand-700/20 bg-slate-50 p-4">
-                <p className="text-sm font-semibold text-navy-900">More about your work or studies (optional)</p>
+                <p className="text-sm font-semibold text-navy-900">{t('profile.extraTitle')}</p>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
                   {extraKeys.map((k) => (
-                    <Field key={k} label={EXTRA_LABELS[k]}>
+                    <Field key={k} label={t(`profile.x.${k}`)}>
                       {renderExtra(k)}
                     </Field>
                   ))}
@@ -485,26 +412,28 @@ export default function Profile() {
             )}
 
             <div className="rounded-xl border border-slate-200 p-4 text-sm text-slate-700">
-              <p className="font-semibold text-navy-900">Please check your details</p>
+              <p className="font-semibold text-navy-900">{t('profile.review.title')}</p>
               <dl className="mt-2 grid gap-1 sm:grid-cols-2">
                 <div>
-                  <dt className="inline font-medium">Name: </dt>
+                  <dt className="inline font-medium">{t('profile.review.name')}: </dt>
                   <dd className="inline">{f.full_name || '-'}</dd>
                 </div>
                 <div>
-                  <dt className="inline font-medium">Age: </dt>
+                  <dt className="inline font-medium">{t('profile.review.age')}: </dt>
                   <dd className="inline">{age !== null ? age : '-'}</dd>
                 </div>
                 <div>
-                  <dt className="inline font-medium">Place: </dt>
+                  <dt className="inline font-medium">{t('profile.review.place')}: </dt>
                   <dd className="inline">{[f.district, f.state].filter(Boolean).join(', ') || '-'}</dd>
                 </div>
                 <div>
-                  <dt className="inline font-medium">Family income: </dt>
-                  <dd className="inline">{f.annual_family_income ? `Rs ${f.annual_family_income}` : '-'}</dd>
+                  <dt className="inline font-medium">{t('profile.review.income')}: </dt>
+                  <dd className="inline">
+                    {f.annual_family_income ? `${t('profile.rs')} ${f.annual_family_income}` : '-'}
+                  </dd>
                 </div>
                 <div>
-                  <dt className="inline font-medium">Occupation: </dt>
+                  <dt className="inline font-medium">{t('profile.review.occupation')}: </dt>
                   <dd className="inline">{occLabel}</dd>
                 </div>
               </dl>
@@ -518,12 +447,7 @@ export default function Profile() {
                   checked={consent}
                   onChange={(e) => setConsent(e.target.checked)}
                 />
-                <span>
-                  {t(
-                    'auth.consent',
-                    'I agree to JanSahayak AI using the details I enter to suggest schemes and answer my questions. I understand this is guidance, not an official decision. I will not enter my Aadhaar number.',
-                  )}
-                </span>
+                <span>{t('auth.consent')}</span>
               </label>
             )}
           </>
@@ -542,7 +466,7 @@ export default function Profile() {
               onClick={goBack}
               className="rounded-xl border border-navy-700 px-5 py-2.5 font-semibold text-navy-700 hover:bg-slate-50"
             >
-              Back
+              {t('profile.back')}
             </button>
           )}
           {step < LAST ? (
@@ -550,7 +474,7 @@ export default function Profile() {
               type="submit"
               className="rounded-xl bg-brand-700 px-5 py-2.5 font-semibold text-white hover:bg-brand-800"
             >
-              Next
+              {t('profile.next')}
             </button>
           ) : (
             <button
@@ -558,7 +482,7 @@ export default function Profile() {
               disabled={busy}
               className="rounded-xl bg-brand-700 px-5 py-2.5 font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
             >
-              {busy ? 'Saving...' : t('profile.save', 'Save profile')}
+              {busy ? t('profile.saving') : t('profile.save')}
             </button>
           )}
         </div>
