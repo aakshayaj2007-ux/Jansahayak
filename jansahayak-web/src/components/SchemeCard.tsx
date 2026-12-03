@@ -3,11 +3,22 @@ import { useTranslation } from 'react-i18next'
 import { ExternalLink } from 'lucide-react'
 import type { SchemeRow } from '../lib/schemeMeta'
 import { categoryLabel, ELIGIBILITY_META } from '../lib/schemeMeta'
+import type { SchemeTr } from '../lib/localize'
 
-export default function SchemeCard({ s, eligibility }: { s: SchemeRow; eligibility?: string }) {
+export default function SchemeCard({
+  s,
+  eligibility,
+  tr,
+}: {
+  s: SchemeRow
+  eligibility?: string
+  tr?: SchemeTr
+}) {
   const { t } = useTranslation()
   const meta = eligibility ? ELIGIBILITY_META[eligibility] : undefined
   const verified = s.verification_status === 'verified'
+  const description = tr?.description ?? s.description
+  const benefits = tr?.benefits ?? s.benefits
 
   return (
     <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -35,12 +46,13 @@ export default function SchemeCard({ s, eligibility }: { s: SchemeRow; eligibili
       </div>
 
       <h3 className="mt-3 text-lg font-semibold text-navy-900">{s.scheme_name}</h3>
+      {tr?.title_local && <p className="mt-0.5 text-sm font-medium text-brand-800">{tr.title_local}</p>}
       {s.department && <p className="mt-0.5 text-sm text-slate-500">{s.department}</p>}
-      {s.description && <p className="mt-2 line-clamp-3 text-sm text-slate-700">{s.description}</p>}
-      {s.benefits && (
+      {description && <p className="mt-2 line-clamp-3 text-sm text-slate-700">{description}</p>}
+      {benefits && (
         <p className="mt-2 line-clamp-2 text-sm text-slate-600">
           <span className="font-medium">{t('card.benefits')} </span>
-          {s.benefits}
+          {benefits}
         </p>
       )}
 

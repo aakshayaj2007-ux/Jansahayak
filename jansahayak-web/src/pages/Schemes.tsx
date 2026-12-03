@@ -7,6 +7,7 @@ import { callFunction, FN } from '../lib/functions'
 import { useAuth } from '../auth/AuthContext'
 import type { EligibilityItem, EligibilityResponse, SchemeRow } from '../lib/schemeMeta'
 import { CATEGORIES } from '../lib/schemeMeta'
+import { useSchemeTranslations } from '../lib/localize'
 import SchemeCard from '../components/SchemeCard'
 
 const PAGE_SIZE = 9
@@ -35,6 +36,11 @@ export default function Schemes() {
   const [mine, setMine] = useState<EligibilityItem[]>([])
   const [mineLoading, setMineLoading] = useState(false)
   const [mineError, setMineError] = useState('')
+
+  const trMap = useSchemeTranslations([
+    ...rows.map((r) => r.scheme_slug),
+    ...mine.map((m) => m.scheme.slug),
+  ])
 
   useEffect(() => {
     if (tab !== 'all') return
@@ -173,7 +179,7 @@ export default function Schemes() {
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {rows.map((s) => (
-              <SchemeCard key={s.id} s={s} />
+              <SchemeCard key={s.id} s={s} tr={trMap[s.scheme_slug]} />
             ))}
           </div>
 
@@ -229,6 +235,7 @@ export default function Schemes() {
               <div key={m.scheme.id} className="flex flex-col gap-2">
                 <SchemeCard
                   eligibility={m.category}
+                  tr={trMap[m.scheme.slug]}
                   s={{
                     id: m.scheme.id,
                     scheme_name: m.scheme.name,
