@@ -59,14 +59,14 @@ export default function Navbar() {
   const authLinks = session ? (
     <>
       <Link to="/profile" onClick={() => setOpen(false)} className="text-sm font-medium text-navy-700 hover:underline">
-        {t('profile.title', 'My Profile')}
+        {t('profile.title')}
       </Link>
       <button
         type="button"
         onClick={handleSignOut}
         className="rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
       >
-        {t('auth.signOut', 'Sign out')}
+        {t('detail.signOut')}
       </button>
     </>
   ) : (

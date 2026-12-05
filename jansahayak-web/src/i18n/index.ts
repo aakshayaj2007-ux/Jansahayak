@@ -9,6 +9,9 @@ import { hiApp } from './hi-app'
 import { enPages } from './en-pages'
 import { knPages } from './kn-pages'
 import { hiPages } from './hi-pages'
+import { enDetail } from './en-detail'
+import { knDetail } from './kn-detail'
+import { hiDetail } from './hi-detail'
 
 export const LANGUAGES = [
   { code: 'en', native: 'English', ready: true },
@@ -47,9 +50,9 @@ document.documentElement.lang = initial
 
 void i18n.use(initReactI18next).init({
   resources: {
-    en: { translation: { ...en, ...enApp, ...enPages } },
-    kn: { translation: { ...kn, ...knApp, ...knPages } },
-    hi: { translation: { ...hi, ...hiApp, ...hiPages } },
+    en: { translation: { ...en, ...enApp, ...enPages, ...enDetail } },
+    kn: { translation: { ...kn, ...knApp, ...knPages, ...knDetail } },
+    hi: { translation: { ...hi, ...hiApp, ...hiPages, ...hiDetail } },
   },
   lng: initial,
   fallbackLng: 'en',
